@@ -2,7 +2,7 @@ use crate::api::{
     admin_create_page, admin_delete_page, admin_list_pages, admin_list_sources, admin_preview_page,
     admin_update_page,
 };
-use crate::components::data_table::DataTable;
+use crate::components::bootstrap_table::BootstrapTable;
 use chrono::Local;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
@@ -45,6 +45,18 @@ fn options_to_text(opts: &[ParamSelectOption]) -> String {
         .join(", ")
 }
 
+fn sanitize_options_text(raw: &str) -> String {
+    raw.chars()
+        .filter(|c| !matches!(c, ',' | ':' | ';'))
+        .collect()
+}
+
+fn sanitize_options_input(raw: &str) -> String {
+    raw.chars()
+        .filter(|c| !matches!(c, ',' | ':' | ';' | ' '))
+        .collect()
+}
+
 fn parse_options_text(raw: &str) -> Vec<ParamSelectOption> {
     raw.split(',')
         .map(str::trim)
@@ -52,13 +64,14 @@ fn parse_options_text(raw: &str) -> Vec<ParamSelectOption> {
         .map(|item| {
             if let Some((v, l)) = item.split_once(':') {
                 ParamSelectOption {
-                    value: v.trim().to_string(),
-                    label: l.trim().to_string(),
+                    value: sanitize_options_text(v).trim().to_string(),
+                    label: sanitize_options_text(l).trim().to_string(),
                 }
             } else {
+                let clean = sanitize_options_text(item);
                 ParamSelectOption {
-                    value: item.to_string(),
-                    label: item.to_string(),
+                    value: clean.clone(),
+                    label: clean,
                 }
             }
         })
@@ -451,17 +464,44 @@ pub fn AdminPagesPage(on_pages_changed: Callback<()>) -> impl IntoView {
                                         <input
                                             type="text"
                                             class="wms-input"
-                                            placeholder="40:DC MMART, ALL:Semua"
+                                            placeholder="40:DCMMART, ALL:Semua"
+                                            title="Pemisah antar opsi pakai koma, pemisah nilai:label pakai titik dua. Karakter koma, titik dua, titik koma, dan spasi tidak diizinkan di dalam teks opsi."
                                             prop:value=opts_str
                                             on:input=move |ev| {
-                                                let parsed = parse_options_text(&event_target_value(&ev));
+                                                // Karakter khusus ( , : ; dan spasi) disaring:
+                                                // koma tetap sebagai pemisah opsi, titik dua sebagai
+                                                // pemisah nilai:label, sisanya dibersihkan otomatis.
+                                                let raw = event_target_value(&ev);
+                                                let cleaned: String = raw
+                                                    .chars()
+                                                    .filter(|c| match c {
+                                                        ',' | ':' => true,
+                                                        ';' | ' ' => false,
+                                                        _ => true,
+                                                    })
+                                                    .collect();
+                                                let parsed = parse_options_text(&cleaned);
                                                 set_params.update(|list| {
                                                     if let Some(item) = list.get_mut(idx) {
                                                         item.options = parsed;
                                                     }
                                                 });
                                             }
+                                            on:blur=move |ev| {
+                                                // Sanitasi akhir: pastikan tidak ada spasi/special char
+                                                // yang terselip di dalam tiap opsi.
+                                                let v = event_target_value(&ev);
+                                                let clean = options_to_text(&parse_options_text(&sanitize_options_input(&v)));
+                                                set_params.update(|list| {
+                                                    if let Some(item) = list.get_mut(idx) {
+                                                        item.options = parse_options_text(&clean);
+                                                    }
+                                                });
+                                            }
                                         />
+                                        <div class="field-hint">
+                                            "Koma = pemisah opsi, titik dua = pemisah nilai:label. Special karakter (koma/spasi/;/) di dalam opsi tidak diizinkan."
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="toolbar-row" style="margin-bottom:0;">
@@ -546,7 +586,8 @@ pub fn AdminPagesPage(on_pages_changed: Callback<()>) -> impl IntoView {
                             view! {
                                 <div class="expander-body">
                                     {(!p_render.is_empty()).then(|| view! {
-                                        <div class="grid-3">
+                                        // Lebar kolom filter dibuat dinamis (auto-fit)
+                                        <div class="grid-filter-auto">
                                             {p_render.into_iter().map(|p| {
                                                 let pname_val = p.name.clone();
                                                 let pname_set = p.name.clone();
@@ -659,7 +700,7 @@ pub fn AdminPagesPage(on_pages_changed: Callback<()>) -> impl IntoView {
                 {move || preview_table.get().map(|tbl| view! {
                     <div style="margin-top: 16px;">
                         <h3 class="sub-heading">"Preview Hasil Query:"</h3>
-                        <DataTable table=tbl />
+                        <BootstrapTable table=tbl />
                     </div>
                 })}
             </div>
