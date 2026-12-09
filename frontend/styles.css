@@ -651,3 +651,202 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* ===== Bootstrap Table (Page Builder): search, sort, filter dinamis, pagination ===== */
+.bt-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bt-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.bt-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px 10px;
+    min-width: 240px;
+    flex: 0 1 320px;
+}
+
+.bt-search-icon {
+    opacity: 0.6;
+    font-size: 0.85rem;
+}
+
+.bt-input {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 0.83rem;
+    background: #fff;
+    color: inherit;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.bt-input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.bt-tools {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.bt-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.bt-btn:hover {
+    background: #e2e8f0;
+}
+
+.bt-btn-off {
+    opacity: 0.55;
+}
+
+.bt-cols-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 30;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15);
+    padding: 10px 12px;
+    max-height: 280px;
+    overflow: auto;
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.bt-cols-item {
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.wms-table thead .bt-th {
+    cursor: pointer;
+    user-select: none;
+}
+
+.wms-table thead .bt-th:hover {
+    background: #e2e8f0;
+}
+
+.bt-sort-icon {
+    margin-left: 6px;
+    opacity: 0.55;
+    font-size: 0.75rem;
+}
+
+.bt-th.bt-sorted .bt-sort-icon {
+    opacity: 1;
+    color: #2563eb;
+}
+
+.wms-table thead tr.bt-head-filter th.bt-filter-cell {
+    position: static;
+    background: #f8fafc;
+    padding: 4px 6px;
+    border-bottom: 2px solid var(--border);
+    box-sizing: border-box;
+    /* lebar disinkronkan dinamis oleh JS mengikuti kolom header/data */
+    max-width: 320px;
+    overflow: hidden;
+}
+
+.bt-num-filter {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+}
+
+.bt-num-filter .bt-input {
+    min-width: 0;
+}
+
+.bt-num-sep {
+    color: #94a3b8;
+    flex: 0 0 auto;
+}
+
+.bt-empty-row td.bt-empty-cell {
+    text-align: center;
+    color: #64748b;
+    padding: 18px 10px;
+    white-space: normal;
+}
+
+.bt-pager {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.bt-pager-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: #475569;
+}
+
+.bt-jump {
+    width: 64px;
+    text-align: center;
+}
+
+.bt-page-size {
+    width: auto;
+}
+
+.bt-footer {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+/* Grid filter parameter dengan lebar kolom dinamis (auto-fit) */
+.grid-filter-auto {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 14px;
+}
+
+.field-hint {
+    margin-top: 4px;
+    font-size: 0.72rem;
+    color: #64748b;
+    line-height: 1.35;
+}
