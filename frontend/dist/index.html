@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WMS Monitoring System</title>
+    <link rel="stylesheet" href="/styles-2954184f4f79b068.css" integrity="sha384-D6mcRLJx4evSQzVnUO+owL28QVrg3N7crTJlxcnRlO/NmXjY001Iw1Ltu0askQ8m"/>
+<link rel="modulepreload" href="/wms-frontend-8a4bba2f77a6f399.js" crossorigin="anonymous" integrity="sha384-gWmDkd7QxvHcTYYYJG2+lXWnYTASI1F08qu1kZ7F+icYy0VIDwN/kySMrQ7NE0pA"><link rel="preload" href="/wms-frontend-5d448b16ce3f5470_bg.wasm" crossorigin="anonymous" integrity="sha384-WZ8lmsn9szRRH3QtIDjVnv5plNa8yHxHdjtQWI1rB5tbJhJma3Zj1mMfGmlzuX2Q" as="fetch" type="application/wasm"></head>
+<body>
+<script type="module">
+import init, * as bindings from '/wms-frontend-8a4bba2f77a6f399.js';
+
+const wasm = await init({ module_or_path: '/wms-frontend-5d448b16ce3f5470_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script></body>
+</html>

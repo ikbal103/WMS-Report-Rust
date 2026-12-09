@@ -1,0 +1,54 @@
+# Salin file ini menjadi `<Nama Halaman>.toml` (tanpa awalan `_` atau `.example`)
+# di folder:
+#   - pages/modules/         -> muncul di desktop root (/)
+#   - pages/mobile-modules/  -> muncul di mobile root (/)
+#   - pages/<folder-baru>/   -> otomatis menjadi rute /<folder-baru>
+# Tidak perlu compile ulang Rust! Cukup refresh browser setelah menambah/mengubah file .toml.
+
+title = "📦 Contoh Cek DO"
+description = "Contoh halaman laporan dinamis berbasis query + parameter."
+# Pilihan db: "mssql" (default), "pg", "dtw", "sqlite"
+db = "mssql"
+# Opsional: tombol Export CSV & tab Pivot/Chart
+export_csv = true
+pivot_chart = true
+
+[[params]]
+name = "wh_code"
+label = "WHS Code"
+type = "text"          # "text" | "number" | "date" | "select" | "checkbox"
+default = "40"
+required = true
+
+[[params]]
+name = "sku"
+label = "SKU (Opsional, pisahkan koma untuk banyak SKU)"
+type = "text"
+default = ""
+placeholder = "Contoh: 75259191, 75259192"
+# Jika diisi, {{sku}} di query akan diganti optional_sql; jika kosong akan dihilangkan.
+optional_sql = "and dld.prod_code in (:sku)"
+in_list = true
+
+[[params]]
+name = "top_rows"
+label = "Maksimal Baris"
+type = "select"
+default = "100"
+options = ["50", "100", "500"]
+
+query = """
+select top 100
+    d.do_no,
+    d.whs_code,
+    d.cust_code,
+    dld.prod_code,
+    dld.qty_shipped
+from do d with(nolock)
+join do_line_d dld with(nolock)
+    on d.do_no = dld.do_no
+    and d.whs_code = dld.whs_code
+where d.whs_code = :wh_code
+{{sku}}
+order by d.cfm_ship_date desc
+"""
